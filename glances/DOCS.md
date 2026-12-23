@@ -222,7 +222,6 @@ template, or rename them:
 | `[network]`     | `tx_careful=70`        | `bytes_sent_careful=0.7`    |
 | `[processlist]` | `cpu_careful=50`       | `cpu_percent_careful=50`    |
 | `[processlist]` | `mem_careful=50`       | `memory_percent_careful=50` |
-| `[memswap]`     | `careful=50`           | `percent_careful=50`        |
 | `[fs]`          | `/share_careful=50`    | `/share_percent_careful=50` |
 | Aliases         | `wlan0_alias=Wireless` | `alias=wlan0:Wireless`      |
 
