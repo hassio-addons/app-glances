@@ -209,15 +209,34 @@ across updates. It also means changes to the template in newer versions of
 the app do not reach an existing installation. Delete the file and restart
 the app to get a fresh copy of the current template.
 
+### Upgrading to Glances 5
+
+Glances 5 renamed a number of settings. It ignores the old names and uses the
+default value instead. Most of these show up in the log of the app as an
+`unrecognised threshold key` warning. Either delete the file to get the current
+template, or rename them:
+
+| Section         | Glances 4              | Glances 5                   |
+| --------------- | ---------------------- | --------------------------- |
+| `[network]`     | `rx_careful=70`        | `bytes_recv_careful=0.7`    |
+| `[network]`     | `tx_careful=70`        | `bytes_sent_careful=0.7`    |
+| `[processlist]` | `cpu_careful=50`       | `cpu_percent_careful=50`    |
+| `[processlist]` | `mem_careful=50`       | `memory_percent_careful=50` |
+| `[fs]`          | `/share_careful=50`    | `/share_percent_careful=50` |
+| Aliases         | `wlan0_alias=Wireless` | `alias=wlan0:Wireless`      |
+
+The same goes for the `_warning` and `_critical` variants. The `[network]`
+thresholds, including those of a single interface, are now a ratio of the
+speed of the interface, between 0 and 1. The `temperature_hdd` thresholds in
+`[sensors]` no longer exist and can be removed.
+
 ### Slow startup with network storage
 
 The `[folders]` section of the configuration file lists folders of which
 Glances tracks the size. Glances computes that size by walking every file in
-the folder, from its main stats loop. When a monitored folder contains a
-large or stale network share (SMB/NFS mounted through
-**Settings -> System -> Storage**), Glances blocks for minutes on every
-refresh: the app is slow to start, the web interface takes minutes to load
-and its values stop updating.
+the folder. When a monitored folder contains a large or stale network share
+(SMB/NFS mounted through **Settings -> System -> Storage**), that takes minutes
+and puts a constant load on your system and the network share.
 
 Network storage of the "share" and "media" types is mounted under `/share`
 and `/media`, respectively. Earlier versions of the app listed both
@@ -228,6 +247,11 @@ with one of those versions and you use network storage, remove the
 or delete the file to get the current template.
 
 ## Adding Glances as a sensor into Home Assistant
+
+**Warning**: _This version of the app provides version 5 of the Glances API.
+The Glances integration of Home Assistant only supports versions 3 and 4 at
+this moment, and cannot connect to it. If you use the integration, do not
+upgrade until it [supports Glances 5][ha-glances-5]._
 
 The Home Assistant Glances sensor platform is consuming the system information
 provided by the Glances API.
@@ -312,6 +336,7 @@ SOFTWARE.
 [forum-shield]: https://img.shields.io/badge/community-forum-brightgreen.svg
 [forum]: https://community.home-assistant.io/t/home-assistant-community-add-on-glances/97102?u=frenck
 [frenck]: https://github.com/frenck
+[ha-glances-5]: https://github.com/home-assistant/core/issues/196810
 [issue]: https://github.com/hassio-addons/app-glances/issues
 [reddit]: https://reddit.com/r/homeassistant
 [releases]: https://github.com/hassio-addons/app-glances/releases

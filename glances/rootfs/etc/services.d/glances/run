@@ -15,8 +15,11 @@ options+=(--port 61209)
 options+=(--bind 127.0.0.1)
 options+=(--time "$(bashio::config 'refresh_time')")
 
+# The --disable-process option of Glances 5 only hides the processes, disabling
+# the plugins is what stops collecting them.
+readonly PROCESS_PLUGINS='processcount,processlist,programlist'
 if bashio::config.false 'process_info'; then
-    options+=(--disable-process)
+    options+=(--disable-plugin "${PROCESS_PLUGINS}")
 fi
 
 if bashio::config.true 'influxdb.enabled'; then
@@ -38,10 +41,9 @@ if (( ${#exporters[@]} == 0 )); then
     exec glances "${options[@]}"
 fi
 
-# Glances v4 refuses to export while running as a web server; exporting is
-# only available in standalone or client mode. A second, quiet, standalone
-# Glances instance therefore handles the exporting.
-# https://github.com/nicolargo/glances/issues/614
+# Glances quits when it cannot reach its export target on startup, for example
+# when InfluxDB is started after this app. A second, quiet, Glances instance
+# therefore handles the exporting, so the web interface does not go down too.
 declare -a exporter_options=()
 exporter_options+=(-C /etc/glances.conf)
 exporter_options+=(--quiet)
@@ -49,7 +51,7 @@ exporter_options+=(--time "$(bashio::config 'refresh_time')")
 exporter_options+=(--export "$(IFS=,; echo "${exporters[*]}")")
 
 if bashio::config.false 'process_info'; then
-    exporter_options+=(--disable-process)
+    exporter_options+=(--disable-plugin "${PROCESS_PLUGINS}")
 fi
 
 if bashio::debug; then
