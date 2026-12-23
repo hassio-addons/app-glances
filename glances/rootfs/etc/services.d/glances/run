@@ -38,10 +38,9 @@ if (( ${#exporters[@]} == 0 )); then
     exec glances "${options[@]}"
 fi
 
-# Glances v4 refuses to export while running as a web server; exporting is
-# only available in standalone or client mode. A second, quiet, standalone
-# Glances instance therefore handles the exporting.
-# https://github.com/nicolargo/glances/issues/614
+# Glances quits when it cannot reach its export target on startup, for example
+# when InfluxDB is started after this app. A second, quiet, Glances instance
+# therefore handles the exporting, so the web interface does not go down too.
 declare -a exporter_options=()
 exporter_options+=(-C /etc/glances.conf)
 exporter_options+=(--quiet)
