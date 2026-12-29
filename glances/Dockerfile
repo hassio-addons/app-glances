@@ -1,4 +1,4 @@
-ARG BUILD_FROM=ghcr.io/hassio-addons/base:21.1.1
+ARG BUILD_FROM=ghcr.io/hassio-addons/base:22.0.0
 # hadolint ignore=DL3006
 FROM ${BUILD_FROM}
 
@@ -13,12 +13,12 @@ COPY requirements.txt /tmp/
 RUN \
     apk add --no-cache --virtual .build-dependencies \
         build-base=0.5-r4 \
-        py3-pip=26.1.2-r1 \
+        py3-pip=26.2.1-r1 \
         python3-dev=3.14.11-r0 \
     \
     && apk add --no-cache \
         nginx=1.30.9-r0 \
-        py3-packaging=26.2-r0 \
+        py3-packaging=26.3-r0 \
         py3-six=1.17.0-r1 \
         python3=3.14.11-r0 \
     \
