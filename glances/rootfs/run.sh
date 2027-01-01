@@ -29,5 +29,8 @@ nginx_supervisor() {
 # Start Nginx with restart supervision
 nginx_supervisor &
 
+# Let Nginx use a renewed certificate
+/etc/services.d/nginx-certificates/run &
+
 # Start Glances (includes InfluxDB export when enabled)
 exec /etc/services.d/glances/run
