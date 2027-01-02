@@ -34,7 +34,7 @@ if bashio::debug; then
 fi
 
 # Without an exporter configured, Glances is the only process to run.
-if (( ${#exporters[@]} == 0 )); then
+if ((${#exporters[@]} == 0)); then
     exec glances "${options[@]}"
 fi
 
@@ -46,7 +46,10 @@ declare -a exporter_options=()
 exporter_options+=(-C /etc/glances.conf)
 exporter_options+=(--quiet)
 exporter_options+=(--time "$(bashio::config 'refresh_time')")
-exporter_options+=(--export "$(IFS=,; echo "${exporters[*]}")")
+exporter_options+=(--export "$(
+    IFS=,
+    echo "${exporters[*]}"
+)")
 
 if bashio::config.false 'process_info'; then
     exporter_options+=(--disable-process)
@@ -70,7 +73,7 @@ running_children() {
     local pid job
 
     read -r -a running <<< "$(jobs -pr | tr '\n' ' ')"
-    if (( $# == 0 )); then
+    if (($# == 0)); then
         echo -n "${running[*]}"
         return
     fi
@@ -94,7 +97,7 @@ signal_children() {
 
     for pid in "$@"; do
         if bashio::var.has_value "$(running_children "${pid}")"; then
-            kill "-${signal}" "${pid}" 2>/dev/null || true
+            kill "-${signal}" "${pid}" 2> /dev/null || true
         fi
     done
 }
@@ -106,28 +109,28 @@ signal_children() {
 # is nothing to do; running_children would otherwise report every child.
 terminate_processes() {
     local timeout=$1
-    local deadline=$(( SECONDS + timeout ))
+    local deadline=$((SECONDS + timeout))
     local -a pending
     local pid
     shift
 
-    if (( $# == 0 )); then
+    if (($# == 0)); then
         return
     fi
 
     signal_children TERM "$@"
     read -r -a pending <<< "$(running_children "$@")"
-    while (( ${#pending[@]} > 0 && SECONDS < deadline )); do
+    while ((${#pending[@]} > 0 && SECONDS < deadline)); do
         sleep 1
         read -r -a pending <<< "$(running_children "${pending[@]}")"
     done
 
-    if (( ${#pending[@]} > 0 )); then
+    if ((${#pending[@]} > 0)); then
         bashio::log.warning \
             "Glances process did not stop within ${timeout}s, sending SIGKILL..."
         signal_children KILL "${pending[@]}"
-        deadline=$(( SECONDS + 5 ))
-        while (( ${#pending[@]} > 0 && SECONDS < deadline )); do
+        deadline=$((SECONDS + 5))
+        while ((${#pending[@]} > 0 && SECONDS < deadline)); do
             sleep 1
             read -r -a pending <<< "$(running_children "${pending[@]}")"
         done
@@ -135,17 +138,17 @@ terminate_processes() {
 
     for pid in "$@"; do
         if ! bashio::var.has_value "$(running_children "${pid}")"; then
-            wait "${pid}" 2>/dev/null || true
+            wait "${pid}" 2> /dev/null || true
         fi
     done
 
     # A process may have exited since the last poll, so check again before
     # reporting it as still running.
-    if (( ${#pending[@]} > 0 )); then
+    if ((${#pending[@]} > 0)); then
         read -r -a pending <<< "$(running_children "${pending[@]}")"
     fi
 
-    if (( ${#pending[@]} > 0 )); then
+    if ((${#pending[@]} > 0)); then
         bashio::log.error "Glances processes still running: ${pending[*]}"
     fi
 }
